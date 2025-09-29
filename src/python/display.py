@@ -1,4 +1,4 @@
-from psychopy import visual, core, event
+from psychopy import visual, event, core
 from psychopy.hardware import keyboard
 from dotenv import load_dotenv
 import os
@@ -37,3 +37,30 @@ def wait(duration):
 
 def init_keyboard():
     return keyboard.Keyboard()
+
+def get_user_name(win):
+    """
+    Collects user name via PsychoPy window input.
+    Returns string; defaults to 'Anonymous' if empty.
+    """
+    user_name = ""
+    prompt = visual.TextStim(win, text="Please enter your name:\n\n(Press ENTER to confirm)", color="white", height=FONT_H, wrapWidth=1.4)
+    input_text = visual.TextStim(win, text=user_name, color="white", height=FONT_H, pos=(0, -0.1), wrapWidth=1.4)
+    
+    while True:
+        prompt.draw()
+        input_text.setText(user_name)
+        input_text.draw()
+        win.flip()
+        
+        keys = event.getKeys()
+        for k in keys:
+            if k == "escape":
+                win.close(); core.quit()
+            elif k == "return":
+                return user_name if user_name.strip() else "Anonymous"
+            elif k == "backspace":
+                user_name = user_name[:-1]
+            elif len(k) == 1:
+                user_name += k
+        core.wait(0.01)

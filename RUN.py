@@ -1,8 +1,9 @@
-from src.python.display import create_window, show_instruction, show_ready_screen, wait, init_keyboard
+from src.python.display import create_window, get_user_name, show_instruction, show_ready_screen, wait, init_keyboard
 from src.python.stimuli import create_stimuli
-from src.python.trial import generate_trials, run_trials
+from src.python.trial import generate_tova_trials, run_trials
 from src.python.scoring import compute_metrics
 from src.python.utils import show_results
+from src.python.data_io import save_trial_data_csv
 from psychopy import core
 from dotenv import load_dotenv
 import os
@@ -11,30 +12,49 @@ load_dotenv()
 
 def main():
     win = create_window()
-    show_instruction(win)  # show proprietary instructions
+
+    # Get user name via PsychoPy input
+    user_name = get_user_name(win)
+
+    # Show proprietary instructions
+    show_instruction(win)
     show_ready_screen(win)
     wait(float(os.getenv("READY_DELAY", 3.0)))
 
+    # Create stimuli
     outer_box, inner_box, dot = create_stimuli(win)
     kb = init_keyboard()
     global_clock = core.MonotonicClock()
-    trials = generate_trials()
-    results = run_trials(win, trials, outer_box, inner_box, dot, kb, global_clock)
 
-    ALERT_index, mean_rt, sd_rt = compute_metrics(results, int(os.getenv("N_TARGET", 324)), int(os.getenv("N_NONTARGET", 324)))
+    # Generate trials
+    trials = generate_tova_trials()
 
+    # Run trials and collect per-trial data
+    trial_data = run_trials(win, trials, outer_box, inner_box, dot, kb, global_clock)
+
+    # Save trial data to CSV
+    csv_path = save_trial_data_csv(trial_data, user_name)
+    print(f"Trial data saved to: {csv_path}")
+
+    # Compute metrics
+    metrics = compute_metrics(trial_data)
+
+    # Prepare results text
     results_text = (
-        f"ALERT Index: {ALERT_index:.1f}\n"
-        f"Hit RT: {mean_rt:.1f} ms\n"
-        f"Consistency: {sd_rt:.1f} ms\n"
-        f"Hit: {results['correct_responses']}/{os.getenv('N_TARGET')}\n"
-        f"Correct Rejects: {results['correct_rejects']}/{os.getenv('N_NONTARGET')}\n"
-        f"Omissions: {results['omissions']}\n"
-        f"Commissions: {results['commissions']}"
+        f"ALERT Index: {metrics['ALERT_index']:.1f}\n"
+        f"Mean RT: {metrics['mean_rt']:.1f} ms\n"
+        f"Consistency: {metrics['sd_rt']:.1f} ms\n"
+        f"Hits: {metrics['hits']}/{int(os.getenv('N_TARGET', 324))}\n"
+        f"Correct Rejects: {metrics['correct_rejects']}/{int(os.getenv('N_NONTARGET', 324))}\n"
+        f"Omissions: {metrics['omissions']}\n"
+        f"Commissions: {metrics['commissions']}"
     )
 
+    # Display results
     show_results(win, results_text)
-    win.close(); core.quit()
+
+    win.close()
+    core.quit()
 
 if __name__ == "__main__":
     main()
