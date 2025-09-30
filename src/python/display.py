@@ -1,7 +1,9 @@
-from psychopy import visual, event, core
+from psychopy import visual, event, core, gui
 from psychopy.hardware import keyboard
 from dotenv import load_dotenv
+import re
 import os
+import string
 
 load_dotenv()
 
@@ -38,29 +40,15 @@ def wait(duration):
 def init_keyboard():
     return keyboard.Keyboard()
 
-def get_user_name(win):
-    """
-    Collects user name via PsychoPy window input.
-    Returns string; defaults to 'Anonymous' if empty.
-    """
-    user_name = ""
-    prompt = visual.TextStim(win, text="Please enter your name:\n\n(Press ENTER to confirm)", color="white", height=FONT_H, wrapWidth=1.4)
-    input_text = visual.TextStim(win, text=user_name, color="white", height=FONT_H, pos=(0, -0.1), wrapWidth=1.4)
-    
+def get_user_email():
+    email_regex = r"[^@]+@[^@]+\.[^@]+"
     while True:
-        prompt.draw()
-        input_text.setText(user_name)
-        input_text.draw()
-        win.flip()
-        
-        keys = event.getKeys()
-        for k in keys:
-            if k == "escape":
-                win.close(); core.quit()
-            elif k == "return":
-                return user_name if user_name.strip() else "Anonymous"
-            elif k == "backspace":
-                user_name = user_name[:-1]
-            elif len(k) == 1:
-                user_name += k
-        core.wait(0.01)
+        dlg = gui.Dlg(title="Enter your email")
+        dlg.addField("Email:")
+        ok_data = dlg.show()
+        if dlg.OK:
+            email = ok_data[0].strip()
+            if re.match(email_regex, email):
+                return email
+        else:
+            core.quit()  # User cancelled

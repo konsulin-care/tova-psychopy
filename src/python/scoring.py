@@ -4,10 +4,10 @@ from dotenv import load_dotenv
 import os
 
 load_dotenv()
-ALERT_WEIGHT_TARGET = float(os.getenv("ALERT_WEIGHT_TARGET", 0.4))
-ALERT_WEIGHT_NONTARGET = float(os.getenv("ALERT_WEIGHT_NONTARGET", 0.3))
-ALERT_WEIGHT_SPEED = float(os.getenv("ALERT_WEIGHT_SPEED", 0.2))
-ALERT_WEIGHT_CONSISTENCY = float(os.getenv("ALERT_WEIGHT_CONSISTENCY", 0.1))
+ALERT_WEIGHT_TARGET = float(os.getenv("ALERT_WEIGHT_TARGET", 1))
+ALERT_WEIGHT_NONTARGET = float(os.getenv("ALERT_WEIGHT_NONTARGET", 1))
+ALERT_WEIGHT_SPEED = float(os.getenv("ALERT_WEIGHT_SPEED", 1))
+ALERT_WEIGHT_CONSISTENCY = float(os.getenv("ALERT_WEIGHT_CONSISTENCY", 1))
 
 def clamp(x):
     return max(0.0, min(1.0, x))
