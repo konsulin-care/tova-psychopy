@@ -12,10 +12,10 @@
 - Core test functionality implemented with 10-trial demo mode
 - ALERT Index calculation and results display completed
 - Indonesian language interface implemented
+- Refactored application into a modular Python package (`src/python`)
 
 ## Next Steps
 
-- Complete memory bank documentation
 - Verify implementation accuracy against TOVA standards
 - Consider full 324-trial implementation for production use
 - Evaluate potential enhancements (data export, multiple languages, etc.)
